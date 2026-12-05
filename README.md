@@ -285,3 +285,12 @@ npm run start
 - **Hardcoded Recipient Email**: Both `src/app/api/contact/route.ts` (`to`) and `src/app/api/cms/auth/route.ts` (`TARGET_EMAIL`, `MASKED_EMAIL`) currently hardcode `patel.dhruv6113@gmail.com`. Update those constants if transferring ownership.
 - **Unmounted Shared HUD Components**: `src/shared/3d/StoryStage.tsx`, `src/shared/hud/ChapterRail.tsx`, `src/shared/hud/RotaryThrottle.tsx`, and `src/shared/hud/TelemetryHUD.tsx` exist in the repository but are not currently rendered in `src/app/page.tsx`.
 - **Command Palette Section IDs**: `CommandPalette.tsx` is mounted in `page.tsx`, but `isCommandPaletteOpen` currently has no global `Cmd/Ctrl+K` opener wired in `page.tsx`, and its action IDs (`playground`, `projects`, `skills`, `transmission`) differ from the current section IDs (`act-0` through `act-7`).
+
+---
+
+## Output & Screenshots
+
+### Dhruv Patel 3D Portfolio — Hero & 3D Robotic Arm Stage
+Live Next.js + Three.js / React Three Fiber landing view with the interactive 3D Robotic Arm assembly.
+
+![Dhruv Patel 3D Portfolio — Hero & 3D Robotic Arm Stage](screenshots/output.png)
