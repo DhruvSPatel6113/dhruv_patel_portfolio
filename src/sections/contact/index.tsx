@@ -1,9 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ContactContent } from '@/types';
-import { Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import GsapTextReveal from '@/shared/animations/GsapTextReveal';
+import { Send, CheckCircle2, AlertCircle, Loader2, Copy, Check } from 'lucide-react';
 import { sound } from '@/utils/audio';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ContactSectionProps {
   content: ContactContent;
@@ -11,9 +16,55 @@ interface ContactSectionProps {
 }
 
 export default function ContactSection({ content, onSecretTrigger }: ContactSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const [contactForm, setContactForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [contactMsg, setContactMsg] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  useEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
+
+    const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        const trigger: ScrollTrigger.Vars = {
+          trigger: root,
+          start: 'top 97%',
+          end: 'bottom 3%',
+          toggleActions: 'play reverse play reverse',
+        };
+
+        const fields = gsap.utils.toArray<HTMLElement>('[data-contact-field]', root);
+        if (fields.length > 0) {
+          gsap.fromTo(
+            fields,
+            { y: 20, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.55, stagger: 0.08, ease: 'power3.out', scrollTrigger: trigger }
+          );
+        }
+
+        const rules = gsap.utils.toArray<HTMLElement>('[data-contact-rule]', root);
+        if (rules.length > 0) {
+          gsap.fromTo(
+            rules,
+            { scaleX: 0, transformOrigin: 'left center' },
+            { scaleX: 1, duration: 0.7, stagger: 0.1, ease: 'expo.out', scrollTrigger: trigger }
+          );
+        }
+      });
+
+      return () => mm.revert();
+  }, []);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(content.email);
+      sound.playSuccess();
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2200);
+    } catch {}
+  };
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,14 +80,14 @@ export default function ContactSection({ content, onSecretTrigger }: ContactSect
       return;
     }
 
-    if (!contactForm.name || !contactForm.email || !contactForm.message) {
+    if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) {
       setContactStatus('error');
-      setContactMsg('Please complete all mandatory parameters.');
+      setContactMsg('Enter your name, email address, and message before sending.');
       return;
     }
 
     setContactStatus('sending');
-    setContactMsg(`DISPATCHING DIRECT TRANSMISSION TO ${content.email.toUpperCase()}...`);
+    setContactMsg(`Sending message to ${content.email}...`);
     sound.playClick();
 
     try {
@@ -48,138 +99,205 @@ export default function ContactSection({ content, onSecretTrigger }: ContactSect
       const data = await res.json();
       if (res.ok) {
         setContactStatus('success');
-        setContactMsg('TRANSMISSION CONFIRMED. PAYLOAD DELIVERED.');
+        setContactMsg('Message sent. Thanks for reaching out.');
         sound.playSuccess();
         setContactForm({ name: '', email: '', subject: '', message: '' });
       } else {
         setContactStatus('error');
-        setContactMsg(data.error || 'Transmission delivery failed.');
+        setContactMsg(data.error || 'Could not send message. Try copying the email address directly.');
       }
     } catch {
       setContactStatus('error');
-      setContactMsg('Network error. Failed to reach transmission gateway.');
+      setContactMsg('Network error while sending. Try copying the email address directly.');
     }
   };
 
   return (
     <>
-      <section id="act-7" className="space-y-8 scroll-mt-28 border-t border-slate-200 pt-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-5 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-sky-50 text-sky-700 text-xs font-mono font-bold tracking-wider">
-              <span>{content.badge}</span>
+      <section
+        id="act-7"
+        ref={sectionRef}
+        className="space-y-10 scroll-mt-28 border-t border-slate-300 pt-20"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          {/* Left: Open Editorial Pipeline Details */}
+          <div className="lg:col-span-5 lg:border-r lg:border-slate-300 lg:pr-10 space-y-6">
+            <div className="space-y-3">
+              <span className="inline-block font-mono text-xs font-semibold text-sky-700">
+                {content.badge}
+              </span>
+              <GsapTextReveal
+                variant="3d-flip"
+                className="text-3xl sm:text-5xl font-black text-slate-950 tracking-tight leading-tight"
+              >
+                {content.heading}
+              </GsapTextReveal>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                {content.description}
+              </p>
             </div>
-            <h2 className="text-3xl sm:text-5xl font-black text-slate-950 tracking-tight leading-tight">
-              {content.heading}
-            </h2>
-            <p className="text-sm text-slate-600 leading-relaxed font-normal">
-              {content.description}
-            </p>
-            <div className="pt-2 text-xs font-mono text-slate-500 space-y-1">
-              <p>TRANSMISSION DESTINATION: {content.email}</p>
-              <p>LOCATION: {content.location}</p>
+
+            <div className="space-y-0 font-mono text-xs">
+              <div data-contact-rule className="h-px bg-slate-300" />
+              <div className="py-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="block text-slate-600 text-[11px]">Direct Email</span>
+                  <span className="text-slate-950 font-semibold truncate block">
+                    {content.email}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  className="min-h-[40px] px-3.5 py-1.5 border border-slate-300 hover:border-slate-950 text-slate-800 inline-flex items-center gap-1.5 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check size={13} className="text-emerald-700" aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={13} aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <div data-contact-rule className="h-px bg-slate-300" />
+              <div className="py-4">
+                <span className="block text-slate-600 text-[11px]">Base</span>
+                <span className="text-slate-950 font-semibold">{content.location}</span>
+              </div>
+              <div data-contact-rule className="h-px bg-slate-300" />
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white p-8 sm:p-10 rounded-3xl border border-slate-200 shadow-xl">
-            <form onSubmit={handleContactSubmit} className="space-y-4 font-mono text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-[10px] text-slate-500 font-bold mb-1">CALLSIGN / NAME</label>
+          {/* Right: Cardless Underline Dispatch Form */}
+          <div className="lg:col-span-7">
+            <form onSubmit={handleContactSubmit} className="space-y-6 font-sans text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div data-contact-field className="space-y-1.5 will-change-transform">
+                  <label htmlFor="contact-name" className="block font-mono text-xs font-semibold text-slate-700">
+                    Your Name
+                  </label>
                   <input
+                    id="contact-name"
+                    name="name"
                     type="text"
                     required
+                    autoComplete="name"
+                    placeholder="Ada Lovelace"
                     value={contactForm.name}
                     onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                    placeholder="e.g. Alex Vance"
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-sky-500 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white transition-all"
+                    className="w-full min-h-[44px] bg-transparent border-b-2 border-slate-300 focus:border-slate-950 px-0 py-2.5 text-slate-950 placeholder:text-slate-500 focus-visible:outline-none transition-colors"
                   />
                 </div>
-                <div>
-                  <label className="block text-[10px] text-slate-500 font-bold mb-1">RETURN EMAIL</label>
+
+                <div data-contact-field className="space-y-1.5 will-change-transform">
+                  <label htmlFor="contact-email" className="block font-mono text-xs font-semibold text-slate-700">
+                    Email Address
+                  </label>
                   <input
+                    id="contact-email"
+                    name="email"
                     type="email"
                     required
+                    autoComplete="email"
+                    placeholder="you@domain.com"
                     value={contactForm.email}
                     onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                    placeholder="e.g. alex@example.com"
-                    className="w-full bg-slate-50 border border-slate-200 focus:border-sky-500 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white transition-all"
+                    className="w-full min-h-[44px] bg-transparent border-b-2 border-slate-300 focus:border-slate-950 px-0 py-2.5 text-slate-950 placeholder:text-slate-500 focus-visible:outline-none transition-colors"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[10px] text-slate-500 font-bold mb-1">FREQUENCY / SUBJECT</label>
+              <div data-contact-field className="space-y-1.5 will-change-transform">
+                <label htmlFor="contact-subject" className="block font-mono text-xs font-semibold text-slate-700">
+                  Subject
+                </label>
                 <input
+                  id="contact-subject"
+                  name="subject"
                   type="text"
+                  placeholder="Internship, robotics build, or research collaboration"
                   value={contactForm.subject}
                   onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
-                  placeholder="e.g. Software & Systems Collaboration"
-                  className="w-full bg-slate-50 border border-slate-200 focus:border-sky-500 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white transition-all"
+                  className="w-full min-h-[44px] bg-transparent border-b-2 border-slate-300 focus:border-slate-950 px-0 py-2.5 text-slate-950 placeholder:text-slate-500 focus-visible:outline-none transition-colors"
                 />
               </div>
 
-              <div>
-                <label className="block text-[10px] text-slate-500 font-bold mb-1">PAYLOAD / MESSAGE</label>
+              <div data-contact-field className="space-y-1.5 will-change-transform">
+                <label htmlFor="contact-message" className="block font-mono text-xs font-semibold text-slate-700">
+                  Message
+                </label>
                 <textarea
-                  required
+                  id="contact-message"
+                  name="message"
                   rows={4}
+                  required
+                  placeholder="Share project details, timeline, or how we can work together..."
                   value={contactForm.message}
                   onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                  placeholder="Enter message payload..."
-                  className="w-full bg-slate-50 border border-slate-200 focus:border-sky-500 rounded-xl px-4 py-3 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white transition-all resize-none font-sans text-xs"
+                  className="w-full min-h-[44px] bg-transparent border-b-2 border-slate-300 focus:border-slate-950 px-0 py-2.5 text-slate-950 placeholder:text-slate-500 focus-visible:outline-none resize-none transition-colors"
                 />
               </div>
 
               {contactStatus !== 'idle' && (
                 <div
-                  className={`p-3 rounded-xl text-xs flex items-center gap-2 ${
-                    contactStatus === 'sending'
-                      ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                  role={contactStatus === 'error' ? 'alert' : 'status'}
+                  aria-live="polite"
+                  className={`py-3 px-4 border-l-4 flex items-center gap-2.5 text-xs font-mono ${
+                    contactStatus === 'error'
+                      ? 'bg-red-50 text-red-800 border-red-600'
                       : contactStatus === 'success'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-rose-50 text-rose-700 border border-rose-200'
+                      ? 'bg-emerald-50 text-emerald-900 border-emerald-700'
+                      : 'bg-sky-50 text-sky-900 border-sky-700'
                   }`}
                 >
-                  {contactStatus === 'sending' && <Loader2 size={14} className="animate-spin" />}
-                  {contactStatus === 'success' && <CheckCircle2 size={14} />}
-                  {contactStatus === 'error' && <AlertCircle size={14} />}
+                  {contactStatus === 'sending' && <Loader2 size={14} className="animate-spin shrink-0" aria-hidden="true" />}
+                  {contactStatus === 'success' && <CheckCircle2 size={14} className="shrink-0" aria-hidden="true" />}
+                  {contactStatus === 'error' && <AlertCircle size={14} className="shrink-0" aria-hidden="true" />}
                   <span>{contactMsg}</span>
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={contactStatus === 'sending'}
-                className="w-full py-3.5 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-bold tracking-wider transition-all shadow-md flex items-center justify-center gap-2"
-              >
-                <Send size={14} />
-                <span>DISPATCH DIRECT TRANSMISSION</span>
-              </button>
+              <div data-contact-field className="pt-2 will-change-transform">
+                <button
+                  type="submit"
+                  disabled={contactStatus === 'sending'}
+                  className="w-full sm:w-auto min-h-[48px] px-8 py-3 bg-slate-950 hover:bg-slate-800 text-white font-mono text-xs font-bold tracking-wider uppercase inline-flex items-center justify-center gap-2.5 transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+                >
+                  <Send size={14} aria-hidden="true" />
+                  <span>{contactStatus === 'sending' ? 'Sending...' : 'Send Message'}</span>
+                </button>
+              </div>
             </form>
           </div>
         </div>
       </section>
 
-      <footer className="pt-16 pb-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-slate-500">
-        <div>
-          &copy; {new Date().getFullYear()} DHRUV PATEL &bull; VIT VELLORE &apos;29
-        </div>
-        <div className="flex items-center gap-5">
-          <a href={content.githubUrl} target="_blank" rel="noreferrer" className="hover:text-slate-900 transition-colors">
-            GITHUB
-          </a>
-          <span>&bull;</span>
-          <a href={content.linkedinUrl} target="_blank" rel="noreferrer" className="hover:text-slate-900 transition-colors">
-            LINKEDIN
-          </a>
-          <span>&bull;</span>
-          <button
-            onClick={onSecretTrigger}
-            className="text-slate-400 hover:text-slate-700"
+      {/* Minimal Architectural Footer */}
+      <footer className="mt-16 pt-8 border-t border-slate-300 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-slate-600">
+        <p>&copy; {new Date().getFullYear()} Dhruv Patel &middot; VIT Vellore</p>
+        <div className="flex items-center gap-6">
+          <a
+            href={content.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-slate-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
           >
-            ADMIN
-          </button>
+            GitHub
+          </a>
+          <a
+            href={content.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-slate-950 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+          >
+            LinkedIn
+          </a>
         </div>
       </footer>
     </>
