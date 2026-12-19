@@ -1,3 +1,11 @@
+export interface HeroSkillItem {
+  id: string;
+  name: string;
+  subtitle: string;
+  accentColor: string;
+  bgTint: string;
+}
+
 export interface HeroContent {
   statusBadge: string;
   name: string;

@@ -14,7 +14,7 @@ export default function ChapterRail({ activeAct, onSelectAct }: ChapterRailProps
     { index: 1, id: 'act-1', label: '01 // ORIGIN', title: 'Factory & Code' },
     { index: 2, id: 'act-2', label: '02 // STEEL', title: '2Y+ Gripper & PCBs' },
     { index: 3, id: 'act-3', label: '03 // RESEARCH', title: "ICRTAC'26 Paper" },
-    { index: 4, id: 'act-4', label: '04 // EXPERIENCE', title: 'Wins & Clubs' },
+    { index: 4, id: 'act-4', label: '04 // EXPERIENCE', title: 'Selections & Clubs' },
     { index: 5, id: 'act-5', label: '05 // PROJECTS', title: 'Top Engineering' },
     { index: 6, id: 'act-6', label: '06 // BEYOND', title: 'Sports & Music' },
     { index: 7, id: 'act-7', label: '07 // CONTACT', title: 'Direct Pipeline' },

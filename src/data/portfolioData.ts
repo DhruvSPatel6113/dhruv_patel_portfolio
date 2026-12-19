@@ -1,4 +1,63 @@
-import { PortfolioData } from '@/types';
+import { HeroSkillItem, PortfolioData } from '@/types';
+
+export const heroSkills: HeroSkillItem[] = [
+  {
+    id: 'cpp',
+    name: 'C / C++',
+    subtitle: 'Systems & Firmware',
+    accentColor: '#2563eb',
+    bgTint: 'from-blue-600 to-indigo-700',
+  },
+  {
+    id: 'python',
+    name: 'Python',
+    subtitle: 'Edge AI & Automation',
+    accentColor: '#eab308',
+    bgTint: 'from-sky-500 to-amber-500',
+  },
+  {
+    id: 'vision',
+    name: 'YOLOv11 & OpenCV',
+    subtitle: 'Computer Vision',
+    accentColor: '#06b6d4',
+    bgTint: 'from-cyan-500 to-blue-600',
+  },
+  {
+    id: 'esp32',
+    name: 'ESP32 & FreeRTOS',
+    subtitle: 'Embedded RTOS',
+    accentColor: '#ef4444',
+    bgTint: 'from-rose-600 to-red-700',
+  },
+  {
+    id: 'pcb',
+    name: 'PCB Design',
+    subtitle: '24V/5V Opto-Isolated',
+    accentColor: '#10b981',
+    bgTint: 'from-emerald-500 to-teal-700',
+  },
+  {
+    id: 'robotics',
+    name: 'ROS2 & Robotics',
+    subtitle: 'Kinematics & Grippers',
+    accentColor: '#6366f1',
+    bgTint: 'from-indigo-500 to-violet-700',
+  },
+  {
+    id: 'scada',
+    name: 'SCADA & Modbus',
+    subtitle: 'Digital Twins',
+    accentColor: '#f97316',
+    bgTint: 'from-orange-500 to-amber-600',
+  },
+  {
+    id: 'web3d',
+    name: 'Next.js & Three.js',
+    subtitle: 'Full-Stack & 3D Web',
+    accentColor: '#0f172a',
+    bgTint: 'from-slate-800 to-slate-950',
+  },
+];
 
 export const portfolioData: PortfolioData = {
   profile: {
@@ -12,9 +71,10 @@ export const portfolioData: PortfolioData = {
     location: 'Vellore / Gujarat, India',
   },
   hero: {
-    statusBadge: "VIT VELLORE '29 • SIH '26 WINNER • ICRTAC'26 AUTHOR",
-    name: 'DHRUV PATEL.',
-    headline: 'Relentless builder upgrading across silicon, edge AI, and systems.',
+    statusBadge: "VIT VELLORE '29 • SIH '26 INTERNAL TOP TEAM • ICRTAC'26 AUTHOR",
+    name: 'DHRUV PATEL',
+    headline:
+      "B.Tech CSE '29 at VIT Vellore · Embedded Systems, Edge AI & Industrial Robotics Engineer. Building 24V factory PCBs, RTOS firmware, and real-time computer vision.",
     subheadline:
       'I ship end-to-end engineering—from 24V opto-isolated factory PCBs and real-time SCADA twins to YOLOv11 edge vision and low-level C++ systems. Whatever the task demands, I learn it and finish it.',
     primaryCtaLabel: 'Explore Research',
@@ -26,7 +86,7 @@ export const portfolioData: PortfolioData = {
     highlights: [
       '2+ YRS PRODUCTION ROBOTIC GRIPPER',
       '9TH ICRTAC\'26 ACCEPTED PAPER',
-      'SIH \'26 INTERNAL WINNER (ROBOTICS & DRONES)',
+      'SELECTED IN TOP TEAMS — SIH \'26 INTERNAL ROUND (ROBOTICS & DRONES)',
     ],
   },
   chapters: [
@@ -55,8 +115,8 @@ export const portfolioData: PortfolioData = {
       location: 'Home Terminal',
       timeframe: '2020 – 2021',
       narrativeText: [
-        'When the world paused during lockdown, my workshop moved to a keyboard. I realized software is a frictionless machine shop where you can architect complex logic from scratch.',
-        'I dove into algorithms, 2D physics loops, and automation scripts—turning curiosity into a habit of shipping relentlessly.',
+        'When the world paused during lockdown, my workshop moved to a keyboard. Software proved to be a frictionless machine shop where complex logic takes shape from scratch.',
+        'I dove into algorithms, 2D physics loops, and automation scripts, turning raw curiosity into a habit of shipping.',
       ],
       milestones: [
         'Built 2D physics & algorithmic simulation loops',
@@ -72,8 +132,8 @@ export const portfolioData: PortfolioData = {
       location: 'Active Manufacturing Line',
       timeframe: 'Production Hardware',
       narrativeText: [
-        'Software on a screen wasn’t enough—I needed my code to move physical steel. I designed 24V/5V opto-isolated ATmega328 & MOSFET driver PCBs and programmed an autonomous 1-axis pick-and-place robotic gripper.',
-        'Installed permanently in my father’s factory, that exact system has operated non-stop for over 2 continuous years with zero maintenance failures.',
+        'Software on a screen was not enough. I needed my code to move physical steel, so I designed 24V/5V opto-isolated ATmega328 and MOSFET driver PCBs and programmed an autonomous 1-axis pick-and-place robotic gripper.',
+        'Installed permanently in my father’s factory, that system has operated non-stop for over 2 continuous years with zero maintenance failures.',
       ],
       milestones: [
         'Designed 24V/5V opto-isolated MOSFET & optocoupler PCBs (Fritzing)',
@@ -84,17 +144,17 @@ export const portfolioData: PortfolioData = {
     {
       id: 3,
       actTitle: 'ACT 03 // SYSTEMS & RESEARCH FRONTIER',
-      heading: 'VIT Vellore, SIH ’26 & Edge AI Research',
+      heading: 'VIT Vellore, SIH ’26 Internal Selection & Edge AI',
       tagline: 'Constantly upgrading across edge vision, RTOS security, and SCADA.',
       location: "VIT Vellore • B.Tech CSE '29",
       timeframe: '2025 – Present',
       narrativeText: [
-        "Pursuing B.Tech CSE at VIT Vellore ('29), I push myself across domains—winning the SIH '26 Internal Hackathon under Robotics & Drones and authoring an accepted 9th ICRTAC'26 conference paper on edge-based solar panel defect segmentation.",
-        'From secure dual-bank ESP32 OTA engines (AEGIS-OTA) to Factory I/O Digital Twin SCADA systems (Project Apex), I never stop upgrading my stack to solve the problem in front of me.',
+        "Pursuing B.Tech CSE at VIT Vellore ('29), I push across domains: being selected among the top teams in the VIT Internal Round of Smart India Hackathon (SIH '26) under Robotics & Drones and authoring an accepted 9th ICRTAC'26 conference paper on edge solar panel defect segmentation.",
+        'From secure dual-bank ESP32 OTA engines (AEGIS-OTA) to Factory I/O Digital Twin SCADA systems (Project Apex), I learn whatever stack the problem demands and finish the build.',
       ],
       milestones: [
-        "Winner — Smart India Hackathon (SIH '26) Internal Round (Robotics & Drones)",
-        "Accepted Paper — 9th ICRTAC'26 (YOLOv11-seg Edge Solar Inspection)",
+        "Selected Among Top Teams: Smart India Hackathon (SIH '26) Internal Round (Robotics & Drones)",
+        "Accepted Paper: 9th ICRTAC'26 (YOLOv11-seg Edge Solar Inspection)",
       ],
       themeColor: '#6366f1',
     },
@@ -109,7 +169,7 @@ export const portfolioData: PortfolioData = {
       status: 'Accepted',
       authors: ['Rajveer Singh', 'Dhruv Patel', 'Rakshit Goyal', 'Rashmi Ranjan Das'],
       abstract:
-        'Replaces conventional bounding-box detectors with pixel-level YOLOv11-seg (yolo11n-seg) instance segmentation to compute exact surface contamination and real-time PV efficiency loss (24.34%–100%). Deployed completely offline on a Raspberry Pi 5 (8GB) with Intel RealSense D405 RGB-D, Fluke Ti480 IR thermal imaging, and a 7-inch Kivy kiosk UI—validated across 6 real-world scenarios at VIT Vellore.',
+        'Replaces conventional bounding-box detectors with pixel-level YOLOv11-seg (yolo11n-seg) instance segmentation to compute exact surface contamination and real-time PV efficiency loss (24.34% to 100%). Deployed completely offline on a Raspberry Pi 5 (8GB) with Intel RealSense D405 RGB-D, Fluke Ti480 IR thermal imaging, and a 7-inch Kivy kiosk UI, validated across 6 real-world scenarios at VIT Vellore.',
       metrics: [
         '0.9446 mAP@50 (crack.pt)',
         '24.34% – 100% Real-Time Efficiency',
@@ -124,19 +184,19 @@ export const portfolioData: PortfolioData = {
   ],
   experiences: [
     {
-      id: 'sih-26-winner',
+      id: 'sih-26-internal-top-team',
       type: 'achievement',
-      role: 'Winner — Robotics & Drones Domain',
-      organization: "Smart India Hackathon (SIH '26) Internal Hackathon, VIT Vellore",
+      role: 'Top-Team Selection: Robotics & Drones Track',
+      organization: "Smart India Hackathon (SIH '26) Internal Round, VIT Vellore",
       period: '2026',
       location: 'VIT Vellore',
       summary:
-        'Won the VIT internal selection round under the Robotics & Drones track by architecting a hardware-software autonomous system under tight hackathon constraints.',
+        'Selected among the top university teams in the VIT internal screening round for Smart India Hackathon (SIH ’26) under the Robotics & Drones track after architecting an autonomous hardware-software prototype under tight hackathon constraints.',
       highlights: [
-        'Selected among top university teams for SIH ’26 Robotics & Drones',
+        'Shortlisted among top university teams at VIT internal screening for SIH ’26 Robotics & Drones',
         'Designed end-to-end embedded telemetry and control architecture',
       ],
-      badge: 'SIH ’26 Winner',
+      badge: 'SIH ’26 Top Team',
     },
     {
       id: 'factory-automation',
@@ -157,7 +217,7 @@ export const portfolioData: PortfolioData = {
       id: 'robovitics-club',
       type: 'club',
       role: 'Junior Core & Organizing Committee (OC)',
-      organization: 'roboVITics — Official Robotics Club of VIT',
+      organization: 'roboVITics: Official Robotics Club of VIT',
       period: 'Mar 2026 – Present',
       location: 'VIT Vellore',
       summary:
@@ -171,7 +231,7 @@ export const portfolioData: PortfolioData = {
     {
       id: 'bulls-and-bears-tam',
       type: 'club',
-      role: 'Junior Core — Technical Operations',
+      role: 'Junior Core: Technical Operations',
       organization: 'Bulls and Bears & TAM-VIT',
       period: 'Jan 2026 – Present',
       location: 'VIT Vellore',
@@ -238,7 +298,7 @@ export const portfolioData: PortfolioData = {
       summary:
         'Custom 24V-to-5V opto-isolated ATmega328/Arduino driver PCBs with MOSFET output stages and fuse protection, driving a 1-axis pick-and-place robotic gripper in live factory production.',
       story:
-        'Designed to protect microcontroller logic from noisy 24V industrial solenoids and actuators—running continuously on the factory line for over 2 years.',
+        'Built to protect microcontroller logic from noisy 24V industrial solenoids and actuators. It has run continuously on the factory line for over 2 years.',
       metrics: ['2+ Years continuous uptime', '24V/5V opto-isolation', '10,000+ factory cycles'],
       featured: true,
       modelType: 'circuit',
@@ -310,7 +370,7 @@ export const portfolioData: PortfolioData = {
       category: 'sport',
       tagline: 'Split-second court vision, aerial timing & team sync.',
       details:
-        'Competed at the district level—sharpening fast-break communication, vertical discipline, and calm execution under match-point pressure.',
+        'Competed at the district level, sharpening fast-break communication, vertical discipline, and calm execution under match-point pressure.',
       badge: 'District Athlete',
       icon: 'Activity',
     },
@@ -340,7 +400,7 @@ export const portfolioData: PortfolioData = {
       category: 'travel',
       tagline: 'New terrains, new perspectives, zero comfort-zone limits.',
       details:
-        'Love hitting the road to explore unfamiliar places, cultures, and landscapes—bringing fresh energy back to the workbench.',
+        'Love hitting the road to explore unfamiliar places, cultures, and landscapes, bringing fresh energy back to the workbench.',
       badge: 'Explorer',
       icon: 'Compass',
     },
