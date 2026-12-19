@@ -880,7 +880,7 @@ export default function RoboticArmStage({
   onGripperScreenPos?: (x: number, y: number) => void;
 }) {
   return (
-    <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-screen z-20 pointer-events-none">
+    <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-screen z-30 pointer-events-none">
       <Canvas
         frameloop={isInView ? 'always' : 'demand'}
         camera={{ position: [0, 0.0, 5.5], fov: 42 }}

@@ -948,8 +948,10 @@ export default function RobotLoader({ onComplete }: RobotLoaderProps) {
       })
       .to(loaderRef.current, {
         opacity: 0,
-        duration: 0.2,
-        ease: 'power2.out',
+        scale: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 1.07,
+        filter: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'blur(6px)',
+        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.15 : 0.6,
+        ease: 'power3.inOut',
         onComplete: () => {
           if (!completedRef.current) {
             completedRef.current = true;
@@ -966,7 +968,7 @@ export default function RobotLoader({ onComplete }: RobotLoaderProps) {
   return (
     <div
       ref={loaderRef}
-      className="fixed inset-0 z-50 bg-[#f8fafc] text-slate-900 select-none overflow-hidden studio-grid will-change-[opacity]"
+      className="fixed inset-0 z-50 bg-[#f8fafc] text-slate-900 select-none overflow-hidden will-change-[opacity]"
     >
       <Canvas
         shadows
