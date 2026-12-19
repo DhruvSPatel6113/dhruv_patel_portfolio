@@ -5,6 +5,7 @@
 .agent/
 .agents/
 ideas.txt
+screenshots/
 
 # Environment, keys & secrets
 .env

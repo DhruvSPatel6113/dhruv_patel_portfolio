@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "threejs-materials-lighting": {
+      "commit": "523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10",
+      "computedHash": "c9e551ce59c90c4a788c5d848151f28539342b1e4df35e0921c2641dd6088221",
+      "skillPath": "skills/web-engines/threejs-materials-lighting/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "threejs-postprocessing": {
+      "commit": "0e181866f095b5f06d005133876e926515390d95",
+      "computedHash": "d64cfe3bd54fe32a7267aa833bdfb320504747576ddc96500e44767792720e86",
+      "skillPath": "skills/threejs-postprocessing/SKILL.md",
+      "source": "CloudAI-X/threejs-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
