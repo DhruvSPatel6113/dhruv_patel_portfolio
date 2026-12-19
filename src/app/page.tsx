@@ -3,13 +3,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { portfolioData as defaultPortfolioData } from '@/data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
 import { PortfolioData } from '@/types';
 import { sound } from '@/utils/audio';
 
 // Shared HUD & Full-Site CMS
 import CommandPalette from '@/shared/hud/CommandPalette';
 import SecretCMSModal from '@/shared/admin/SecretCMSModal';
+import HeroToStoryTransition from '@/shared/animations/HeroToStoryTransition';
 
 // Independent Modular Sections
 import RobotLoader from '@/sections/loading';
@@ -25,6 +29,9 @@ const STORAGE_KEY = 'dhruv_portfolio_v2_content';
 
 export default function Home() {
   const siteWrapperRef = useRef<HTMLDivElement>(null);
+  const heroDepthRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const progressLineRef = useRef<HTMLDivElement>(null);
   const [isLoadingScreen, setIsLoadingScreen] = useState(true);
   const [isEngravingDone, setIsEngravingDone] = useState(false);
   const [isEngravingDark, setIsEngravingDark] = useState(false);
@@ -80,11 +87,14 @@ export default function Home() {
       touchMultiplier: 1.8,
     });
 
+    lenis.on('scroll', ScrollTrigger.update);
+
     const updateLenis = (time: number) => {
       lenis.raf(time * 1000);
     };
     gsap.ticker.add(updateLenis);
     gsap.ticker.lagSmoothing(0);
+    ScrollTrigger.refresh();
 
     const handleScroll = () => {
       const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -97,7 +107,51 @@ export default function Home() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      if (heroDepthRef.current && sheetRef.current) {
+        gsap.fromTo(
+          heroDepthRef.current,
+          { scale: 1, opacity: 1 },
+          {
+            scale: 0.94,
+            opacity: 0.52,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sheetRef.current,
+              start: 'top bottom',
+              end: 'top top',
+              scrub: true,
+              onLeaveBack: () => {
+                if (heroDepthRef.current) {
+                  gsap.set(heroDepthRef.current, { clearProps: 'transform,opacity' });
+                }
+              },
+            },
+          }
+        );
+      }
+      if (progressLineRef.current && sheetRef.current) {
+        gsap.fromTo(
+          progressLineRef.current,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sheetRef.current,
+              start: 'top bottom',
+              end: 'bottom bottom',
+              scrub: true,
+            },
+          }
+        );
+      }
+    });
+
     return () => {
+      mm.revert();
       window.removeEventListener('scroll', handleScroll);
       gsap.ticker.remove(updateLenis);
       lenis.destroy();
@@ -146,10 +200,10 @@ export default function Home() {
         aria-hidden={isLoadingScreen}
         className={
           isLoadingScreen
-            ? 'fixed inset-0 z-10 min-h-screen bg-[#f8fafc] text-slate-900 studio-grid font-sans antialiased overflow-hidden pointer-events-none select-none will-change-transform transition-colors duration-500'
+            ? 'fixed inset-0 z-10 min-h-screen bg-[#f8fafc] text-slate-900 font-sans antialiased overflow-hidden pointer-events-none select-none will-change-transform transition-colors duration-500'
             : `relative min-h-screen ${
                 isEngravingDark ? 'bg-[#020617] text-slate-50' : 'bg-[#f8fafc] text-slate-900'
-              } selection:bg-sky-500 selection:text-white studio-grid font-sans antialiased overflow-x-hidden transition-colors duration-500`
+              } selection:bg-sky-500 selection:text-white font-sans antialiased overflow-x-clip transition-colors duration-500`
         }
       >
         <CommandPalette
@@ -159,21 +213,49 @@ export default function Home() {
           onSecretTrigger={() => setIsSecretCMSOpen(true)}
         />
 
-        {/* MAIN MODULAR SECTIONS (100% Data-Driven & CMS Editable) */}
-        <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-0 pb-16 sm:pb-20 space-y-20 sm:space-y-28">
-          <HeroSection
-            content={siteContent.hero}
-            isActive={!isLoadingScreen}
-            onEngravingComplete={() => setIsEngravingDone(true)}
-            onEngravingThemeChange={setIsEngravingDark}
-            onNavigateSection={handleNavigateSection}
-          />
-          <StorySection chapters={siteContent.chapters} onTriggerActuator={handleTriggerActuator} />
-          <ResearchSection items={siteContent.research} />
-          <ExperienceSection items={siteContent.experiences} />
-          <ProjectsSection projects={siteContent.projects} />
-          <BeyondSection items={siteContent.beyond} />
-          <ContactSection content={siteContent.contact} onSecretTrigger={() => setIsSecretCMSOpen(true)} />
+        {/* Fixed Top Scroll Progress Hairline */}
+        {!isLoadingScreen && isEngravingDone && (
+          <div
+            aria-hidden="true"
+            className="fixed top-0 left-0 right-0 z-40 h-[2px] pointer-events-none bg-transparent"
+          >
+            <div
+              ref={progressLineRef}
+              className="h-full w-full bg-gradient-to-r from-sky-600 via-indigo-600 to-emerald-600 origin-left will-change-transform"
+              style={{ transform: 'scaleX(0)' }}
+            />
+          </div>
+        )}
+
+        {/* MAIN MODULAR SECTIONS (Sticky Hero + Stacking Light-Studio Sheet) */}
+        <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-0">
+          <div className="sticky top-0 z-10">
+            <div ref={heroDepthRef} className="origin-center">
+              <HeroSection
+                content={siteContent.hero}
+                isActive={!isLoadingScreen}
+                onEngravingComplete={() => setIsEngravingDone(true)}
+                onEngravingThemeChange={setIsEngravingDark}
+                onNavigateSection={handleNavigateSection}
+              />
+            </div>
+          </div>
+
+          <div
+            ref={sheetRef}
+            className="relative z-20 w-screen left-1/2 -translate-x-1/2 bg-[#f8fafc] rounded-t-[28px] sm:rounded-t-[40px] shadow-[0_-24px_60px_-12px_rgba(0,0,0,0.55)]"
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-6 sm:pt-10 pb-16 sm:pb-20 space-y-20 sm:space-y-28">
+              <HeroToStoryTransition>
+                <StorySection chapters={siteContent.chapters} onTriggerActuator={handleTriggerActuator} />
+              </HeroToStoryTransition>
+              <ResearchSection items={siteContent.research} />
+              <ExperienceSection items={siteContent.experiences} />
+              <ProjectsSection projects={siteContent.projects} />
+              <BeyondSection items={siteContent.beyond} />
+              <ContactSection content={siteContent.contact} onSecretTrigger={() => setIsSecretCMSOpen(true)} />
+            </div>
+          </div>
         </main>
 
         {/* Full-Site Stealth 2FA CMS Modal */}
